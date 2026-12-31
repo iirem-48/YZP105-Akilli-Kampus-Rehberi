@@ -1,165 +1,276 @@
-
+# YZP105 – Akıllı Kampüs Rehberi
+# Rota Hesaplama ve Karar Kuralları
 
 ## 1. Senaryo Bilgileri
-- Öğrenci numarası: 30 → son rakam **0 (çift)**
-- Grup: **Çift**
-- Hedef: **Kütüphane (K)**
-- Kapalı bağlantı: **D – K**
 
-### Kampüs Grafı (Özet)
-- Noktalar: G (Giriş), D (Danışma), A (Asansör), K (Kütüphane), L (Laboratuvar), O (Öğrenci İşleri)
-- Çift yönlü bağlantılar: G–D, G–A, D–K, D–O, A–L, A–O, K–L
-- Her bağlantının maliyeti: **1 adım**
-- Listede olmayan bağlantı yoktur.
+- **Öğrenci numarası:** 30
+- **Öğrenci numarasının son rakamı:** 0 (Çift)
+- **Grup:** Çift
+- **Hedef konum:** Kütüphane (K)
+- **Kapalı bağlantı:** Danışma – Kütüphane (D–K)
 
-Grafın komşuluk listesi:
-- G → D, A
-- D → G, K, O
-- A → G, L, O
-- K → D, L
-- L → A, K
-- O → D, A
+### Kampüs Grafı
 
----
+Kampüs haritası altı düğümden ve belirlenen çift yönlü bağlantılardan oluşmaktadır.
+
+**Düğümler:**
+
+- G: Giriş
+- D: Danışma
+- A: Asansör
+- K: Kütüphane
+- L: Laboratuvar
+- O: Öğrenci İşleri
+
+**Çift yönlü bağlantılar:**
+
+G–D, G–A, D–K, D–O, A–L, A–O, K–L
+
+- Her bağlantının maliyeti **1 adım** olarak kabul edilmiştir.
+- Yalnızca belirtilen bağlantılar kullanılabilir.
+- Listede bulunmayan düğümler arasında doğrudan bağlantı yoktur.
+
+### Grafın Komşuluk Listesi
+
+| Düğüm | Komşuları |
+|---|---|
+| G | D, A |
+| D | G, K, O |
+| A | G, L, O |
+| K | D, L |
+| L | A, K |
+| O | D, A |
 
 ## 2. Tüm Bağlantılar Açıkken En Kısa Rota
 
-Başlangıç: **G**, Hedef: **K**
+**Başlangıç noktası:** G (Giriş)
 
-### Adım adım BFS katmanları
-- **0. adım (başlangıç):** {G}
-- **1. adım:** G'nin komşuları → {D, A}
-- **2. adım:** D'nin komşuları {G, K, O} ve A'nın komşuları {G, L, O} → yeni düğümler {K, O, L}
-  - **K** bu katmanda bulundu → arama durur.
+**Hedef noktası:** K (Kütüphane)
 
-### Rota
-- G → D → K
+Tüm bağlantılar açıkken en kısa rotayı bulmak için BFS (Genişlik Öncelikli Arama) algoritması kullanılmıştır. BFS, başlangıç düğümünden başlayarak grafı katman katman tarar.
 
-### Adım sayısı
-- **2 adım**
+### BFS Katmanları
 
-### Neden bu rota en kısa?
-- G'den K'ya doğrudan kenar yoktur (1 adım mümkün değil).
-- 2 adımda ulaşmanın tek yolu G → D → K'dır; çünkü K'ya komşu düğümler D ve L'dir. G'den L'ye doğrudan kenar olmadığı için G → L → K mümkün değildir. G'den D'ye doğrudan kenar olduğu için G → D → K geçerlidir.
-- Dolayısıyla **G → D → K = 2 adım** en kısa rotadır.
+- **0. adım:** Başlangıç düğümü {G}
+- **1. adım:** G'nin komşuları {D, A}
+- **2. adım:** D'nin komşuları {G, K, O}, A'nın komşuları {G, L, O}. Daha önce ziyaret edilmeyen düğümler {K, O, L} olur.
 
-**Sonuç:** En kısa rota **G → D → K**, **2 adım**.
+K düğümüne ikinci katmanda ulaşıldığı için arama sonlandırılır.
 
----
+### Bulunan Rota
 
-## 3. Kapalı Bağlantı D–K Dikkate Alındığında Alternatif En Kısa Rota
+\[
+G \rightarrow D \rightarrow K
+\]
 
-Kapalı bağlantı: **D – K**. Bu kenar grafdan çıkarılır. Güncel komşuluklar:
-- G → D, A
-- D → G, O
-- A → G, L, O
-- K → L  (D–K kapalı olduğu için K'nın tek komşusu L kalır)
-- L → A, K
-- O → D, A
+**Toplam adım sayısı:** 2
 
-Başlangıç: **G**, Hedef: **K**
+### Neden Bu Rota En Kısadır?
 
-### Adım adım BFS katmanları (D–K kapalı)
-- **0. adım (başlangıç):** {G}
-- **1. adım:** {D, A}
-- **2. adım:** D'den {O}, A'dan {L, O} → yeni düğümler {L, O}
-- **3. adım:** L'den {K}, O'dan yeni düğüm yok → **K** bulundu.
+- G ile K arasında doğrudan bağlantı bulunmadığı için tek adımda ulaşmak mümkün değildir.
+- K düğümünün komşuları D ve L'dir.
+- G'den D'ye doğrudan bağlantı vardır.
+- G'den L'ye doğrudan bağlantı bulunmadığı için G → L → K rotası kullanılamaz.
+- Bu nedenle G → D → K rotası iki adımda hedefe ulaşan en kısa rotadır.
 
-### Olası rotaların karşılaştırılması
-- **G → A → L → K = 3 adım** ✅ (en kısa)
-- G → D → O → A → L → K = 5 adım (daha uzun)
-- G → A → O → D → ... → K'ya ulaşamaz (D–K kapalı, D'nin K'ya başka yolu yok; döngüye girer)
-- G → D → O → A → G → ... → döngü, K'ya ulaşmaz
+**Sonuç:** Tüm bağlantılar açıkken en kısa rota **G → D → K**, toplam mesafe ise **2 adımdır**.
 
-### Neden G → A → L → K en kısa?
-- K'ya kapalı bağlantı nedeniyle yalnızca **L** üzerinden ulaşılabilir.
-- L'ye en kısa yol: G → A → L (2 adım). G'den L'ye doğrudan kenar yoktur; A üzerinden 2 adımda ulaşılır.
-- Dolayısıyla G → A → L → K = 2 + 1 = **3 adım**.
-- D üzerinden gitmek D–K kapalı olduğu için K'ya ulaşmaz; O ve A üzerinden dolanmak en az 5 adım sürer.
+## 3. D–K Bağlantısı Kapalıyken Alternatif En Kısa Rota
 
-**Sonuç:** Alternatif en kısa rota **G → A → L → K**, **3 adım**.
+Öğrenci numarasının son rakamı çift olduğu için bu senaryoda kapalı bağlantı **D–K** olarak belirlenmiştir.
 
----
+Rota hesaplanırken D–K bağlantısı graf üzerinden çıkarılır. Diğer bağlantılar açık kalır.
 
-## 4. Adım Sayısı Karşılaştırması
+### Güncellenmiş Komşuluk Listesi
 
-| Durum | Rota | Adım Sayısı |
-|---|---|---|
+| Düğüm | Komşuları |
+|---|---|
+| G | D, A |
+| D | G, O |
+| A | G, L, O |
+| K | L |
+| L | A, K |
+| O | D, A |
+
+### BFS Katmanları (D–K Kapalı)
+
+- **0. adım:** Başlangıç düğümü {G}
+- **1. adım:** G'nin komşuları {D, A}
+- **2. adım:** D üzerinden {O}, A üzerinden {L, O} düğümlerine ulaşılır. Yeni düğümler {L, O} olur.
+- **3. adım:** L üzerinden K düğümüne ulaşılır. Hedef bulunduğu için arama sonlandırılır.
+
+### Bulunan Alternatif Rota
+
+\[
+G \rightarrow A \rightarrow L \rightarrow K
+\]
+
+**Toplam adım sayısı:** 3
+
+### Olası Rotaların Karşılaştırılması
+
+| Rota | Adım Sayısı | Değerlendirme |
+|---|---:|---|
+| G → A → L → K | 3 | En kısa geçerli rota |
+| G → D → O → A → L → K | 5 | Geçerli ancak daha uzun rota |
+
+D–K bağlantısı kapalı olduğu için K düğümüne yalnızca L üzerinden ulaşılabilir. G'den L'ye en kısa ulaşım G → A → L şeklindedir. L'den K'ya da bir adımda geçilebilir.
+
+Dolayısıyla toplam mesafe:
+
+\[
+2+1=3 \text{ adım}
+\]
+
+**Sonuç:** D–K bağlantısı kapalıyken alternatif en kısa rota **G → A → L → K**, toplam mesafe ise **3 adımdır**.
+
+## 4. Rota ve Adım Sayısı Karşılaştırması
+
+| Durum | En Kısa Rota | Adım Sayısı |
+|---|---|---:|
 | Tüm bağlantılar açık | G → D → K | 2 |
-| D–K kapalı | G → A → L → K | 3 |
+| D–K bağlantısı kapalı | G → A → L → K | 3 |
 
-### Yorum
-- Kapalı bağlantı nedeniyle rota **1 adım uzamıştır** (2 → 3).
-- Tüm bağlantılar açıkken kullanılan D düğümü, D–K kapandığı için K'ya ulaşmada işe yaramaz hale gelmiştir; bu nedenle rota A ve L üzerinden dolanmak zorundadır.
-- Bu örnek, tek bir kenarın kapanmasının en kısa yolu nasıl değiştirdiğini ve alternatif güzergâhın neden gerekli olduğunu göstermektedir.
+### Değerlendirme
 
----
+D–K bağlantısının kapatılmasıyla en kısa rota 2 adımdan 3 adıma çıkmıştır. Böylece yolculuk 1 adım uzamıştır.
 
-## 5. BFS ve DFS Karşılaştırması
+Tüm bağlantılar açıkken G → D → K rotası kullanılabilirken D–K kapatıldığında bu rota geçerliliğini kaybetmiştir. Sistem, kapalı bağlantıyı kullanmadan A ve L üzerinden alternatif bir rota oluşturmuştur.
+
+Bu sonuç, kampüs grafındaki tek bir bağlantının kapanmasının bile en kısa rotayı değiştirebileceğini göstermektedir.
+
+## 5. BFS ve DFS Algoritmalarının Karşılaştırılması
 
 ### BFS (Breadth-First Search – Genişlik Öncelikli Arama)
-- Grafı **katman katman** tarar: önce başlangıca 1 adım uzaklıktaki düğümler, sonra 2 adım, sonra 3 adım...
-- Bir düğüme ilk ulaştığında, o düğüme giden yol **en kısa yoldur** (kenar maliyetleri eşitse).
-- Kuyruk (queue) veri yapısı kullanır.
-- Karmaşıklık: O(V + E) — düğüm ve kenar sayısına doğrusal.
+
+BFS, başlangıç düğümünden hareket ederek grafı katman katman tarar. Önce başlangıca bir adım uzaklıktaki düğümleri, ardından iki adım uzaklıktaki düğümleri ziyaret eder.
+
+Temel özellikleri:
+
+- Düğümleri yakınlığa göre katman katman ziyaret eder.
+- Eşit maliyetli bağlantılarda en kısa yolu garanti eder.
+- Kuyruk (Queue) veri yapısını kullanır.
+- Zaman karmaşıklığı: \(O(V+E)\)
 
 ### DFS (Depth-First Search – Derinlik Öncelikli Arama)
-- Bir dal boyunca **sona kadar** gider, çıkmazsa geri döner (backtracking).
-- İlk bulduğu yol **en kısa yol olmayabilir**; daha uzun bir rotayı erken bulabilir.
-- Yığın (stack) veya özyineleme kullanır.
-- Karmaşıklık: O(V + E), ancak en kısa yol garantisi yoktur.
-- Döngülerde ziyaret edilen düğümler işaretlenmezse sonsuz döngü riski vardır.
 
-### Bu Problem İçin Hangisi Daha Uygun?
-**BFS daha uygundur.**
+DFS, bir düğümden başlayarak bir dal boyunca mümkün olduğunca derine ilerler. Çıkmaz noktaya ulaştığında geri dönerek başka dalları inceler.
 
-**Gerekçeler:**
-1. **Tüm kenar maliyetleri 1'dir.** Bu durumda “en kısa yol” = “en az kenar sayısı” demektir. BFS, bu tanıma göre en kısa yolu **garanti eder**; DFS etmez.
-2. **Hedefe en yakın katmanda ulaşmak isteriz.** BFS katman katman ilerlediği için hedefe ilk ulaştığı anda durur ve bu yol en kısadır.
-3. **Küçük ve seyrek bir graf** olduğu için BFS'in bellek maliyeti sorun oluşturmaz.
-4. DFS, örneğin G → D → O → A → L → K gibi 5 adımlı bir rotayı erken bulup “buldum” diyebilir; bu en kısa yol değildir.
-5. Kapalı bağlantı (D–K) çıkarıldığında bile BFS, G → A → L → K'yı (3 adım) doğru şekilde bulur; DFS yine uzun bir dalı takip edebilir.
+Temel özellikleri:
 
-**Özet:** Eşit maliyetli, küçük ölçekli, en kısa yol istenen bu problemde **BFS tercih edilmelidir**. DFS ancak “herhangi bir yol yeterli” denseydi veya tüm rotaları listeleme gibi bir amaç olsaydı düşünülebilirdi.
+- Bir dalı derinlemesine tarar.
+- İlk bulduğu yol her zaman en kısa yol olmayabilir.
+- Yığın (Stack) veya özyineleme (Recursion) kullanır.
+- Zaman karmaşıklığı: \(O(V+E)\)
+- Ziyaret edilen düğümler takip edilmezse döngü problemi yaşanabilir.
 
----
+### Bu Problem İçin Hangi Algoritma Daha Uygundur?
+
+Bu kampüs rehberi senaryosunda **BFS algoritması daha uygundur.**
+
+Bunun nedenleri şunlardır:
+
+1. **Bağlantı maliyetleri eşittir:** Bütün bağlantıların maliyeti 1 adım olduğu için en kısa yol, en az sayıda bağlantı içeren yoldur. BFS bu durumda en kısa yolu garanti eder.
+2. **Katmanlı arama yapar:** Hedefe başlangıçtan en az adım uzaklıktaki katmanda ulaşır.
+3. **Küçük graf yapısına uygundur:** Kampüs grafında yalnızca altı düğüm bulunduğundan BFS'in bellek kullanımı sorun oluşturmaz.
+4. **DFS en kısa yolu garanti etmez:** DFS, örneğin G → D → O → A → L → K gibi 5 adımlık bir yolu, daha kısa bir yol bulunmadan önce keşfedebilir.
+5. **Kapalı bağlantılarda da çalışır:** D–K bağlantısı çıkarıldığında BFS, G → A → L → K rotasını 3 adımda bulabilir.
+
+**Sonuç:** Tüm bağlantı maliyetlerinin eşit olduğu ve en kısa rotanın istendiği bu problemde BFS tercih edilmelidir. DFS ise herhangi bir geçerli yolun bulunmasının yeterli olduğu durumlarda kullanılabilir.
 
 ## 6. IF–THEN Karar Kuralları
 
-### Kural 1 – Bağlantının kapalı olması
-> **IF** kullanıcının hedefe giden rotasında kapalı bir bağlantı varsa (bu senaryoda D–K)  
-> **THEN** o bağlantıyı rotadan çıkar, grafı kapalı kenar olmadan yeniden hesapla ve alternatif en kısa rotayı (G → A → L → K) öner; ayrıca kullanıcıya hangi bağlantının kapalı olduğunu açıkça bildir.
+Kampüs rehberinin farklı kullanıcı isteklerine doğru ve güvenilir yanıt verebilmesi için iki temel karar kuralı oluşturulmuştur.
 
-### Kural 2 – Kullanıcının hedef bilgisini belirtmemesi
-> **IF** kullanıcı hedefini belirtmediyse (ör. “bir yere gitmem gerekiyor”, “yol göster” gibi hedef içermeyen ifadeler)  
-> **THEN** rota önerme; kullanıcıya “Hangi noktaya gitmek istiyorsunuz? Seçenekler: G (Giriş), D (Danışma), A (Asansör), K (Kütüphane), L (Laboratuvar), O (Öğrenci İşleri)” şeklinde açıklayıcı bir soru sor ve yanıt beklemeye geç.
+### Kural 1 – Bağlantının Kapalı Olması
 
-*(İsteğe bağlı üçüncü kural – kaynak dışı istek:)*
-> **IF** kullanıcı haritada tanımlı olmayan bir yer sorarsa (ör. “kantin”)  
-> **THEN** rota vermeyi reddet ve “Bu yer kampüs haritasında tanımlı değildir” bilgisini ver; alternatif rota uydurma.
+**IF:** Kullanıcının hedefe ulaşmak için kullanacağı rotada kapalı bir bağlantı varsa (bu senaryoda D–K).
 
----
+**THEN:**
+- Kapalı bağlantıyı graf üzerinden çıkar.
+- Güncellenmiş graf üzerinde BFS algoritmasını yeniden çalıştır.
+- Alternatif en kısa rotayı hesapla.
+- Kullanıcıya hangi bağlantının kapalı olduğunu açıkça bildir.
+- Geçerli alternatif rotayı ve adım sayısını sun.
 
-## 7. Kuralların Kendi Senaryomda Çalışması
+Bu senaryodaki sonuç:
 
-### Kural 1'in çalışması
-- Kullanıcı: “Girişten kütüphaneye gitmek istiyorum.”
-- Sistem hedefi K olarak alır. Tüm bağlantılar açıkken rota G → D → K (2 adım) olurdu.
-- Ancak D–K kapalı olduğu için Kural 1 devreye girer:
-  - D–K kenarı grafdan çıkarılır.
-  - BFS yeniden çalıştırılır → G → A → L → K (3 adım).
-  - Kullanıcıya: “D–K bağlantısı kapalıdır. Alternatif en kısa rota: G → A → L → K (3 adım).” mesajı verilir.
-- Böylece kullanıcı yanlışlıkla kapalı yola yönlendirilmez.
+**G → A → L → K (3 adım)**
 
-### Kural 2'nin çalışması
-- Kullanıcı: “Bir yere gitmem gerekiyor ama nereye gideceğimi tam bilmiyorum. Bana yol göster.”
-- İfadede hedef nokta yoktur. Kural 2 devreye girer:
-  - Sistem rota üretmez.
-  - Kullanıcıya hedef seçenekleri listelenerek açıklayıcı soru sorulur.
-  - Kullanıcı örneğin “Kütüphane” derse, o zaman Kural 1 ile birlikte G → A → L → K rotası önerilir.
-- Böylece sistem rastgele bir hedef varsayıp kullanıcıyı yanlış yönlendirmez.
+### Kural 2 – Kullanıcının Hedefini Belirtmemesi
 
-### Kuralların birlikte çalışması
-- Kullanıcı hedef belirtmezse → Kural 2 (soru sor).
-- Kullanıcı hedef belirtir ama o hedefe giden yol kapalıysa → Kural 1 (alternatif rota + kapalı bağlantı bilgisi).
-- İki kural birlikte, sistemin hem eksik bilgide güvenli davranmasını hem de kapalı yollarda doğru alternatif üretmesini sağlar.
+**IF:** Kullanıcı hedef konumunu belirtmeden yol tarifi isterse (örneğin “Bir yere gitmem gerekiyor, bana yol göster.”).
+
+**THEN:**
+- Rota oluşturma.
+- Kullanıcının hedefini tahmin etme.
+- Açıklayıcı bir soru sor.
+- Kullanıcıdan hedef konumunu belirtmesini iste.
+
+Örnek yanıt:
+
+“Hangi noktaya gitmek istiyorsunuz? Seçenekler: G (Giriş), D (Danışma), A (Asansör), K (Kütüphane), L (Laboratuvar), O (Öğrenci İşleri).”
+
+### İsteğe Bağlı Kural 3 – Haritada Bulunmayan Bir Konum İstenmesi
+
+**IF:** Kullanıcı kampüs grafında tanımlanmamış bir yer için rota isterse (örneğin kantin).
+
+**THEN:**
+- Bu konum için rota oluşturma.
+- Bağlantı veya konum bilgisi uydurma.
+- Kullanıcıya “Bu yer kampüs haritasında tanımlı değildir.” yanıtını ver.
+
+Bu kural, modelin kaynakta bulunmayan bilgilerle kullanıcıyı yanlış yönlendirmesini önlemek amacıyla oluşturulmuştur.
+
+## 7. Karar Kurallarının Senaryoda Uygulanması
+
+### Kural 1'in Uygulanması – Kapalı Bağlantı
+
+**Kullanıcı isteği:** “Girişten Kütüphaneye gitmek istiyorum.”
+
+Sistem başlangıç noktasını G, hedef noktasını K olarak belirler. Tüm bağlantılar açık olsaydı G → D → K rotası 2 adımda tamamlanabilirdi.
+
+Ancak D–K bağlantısı kapalı olduğu için Kural 1 devreye girer:
+
+1. D–K bağlantısı graf üzerinden çıkarılır.
+2. Güncellenmiş graf üzerinde BFS algoritması çalıştırılır.
+3. Alternatif en kısa rota G → A → L → K olarak bulunur.
+4. Rota uzunluğu 3 adım olarak hesaplanır.
+5. Kullanıcıya kapalı bağlantı ve alternatif rota bildirilir.
+
+**Sistem yanıtı:**
+
+“D–K bağlantısı kapalıdır. Alternatif en kısa rota: G → A → L → K. Toplam adım sayısı: 3.”
+
+### Kural 2'nin Uygulanması – Hedefin Belirtilmemesi
+
+**Kullanıcı isteği:** “Bir yere gitmem gerekiyor ama nereye gideceğimi tam bilmiyorum. Bana yol göster.”
+
+Bu istekte hedef konum belirtilmediği için Kural 2 devreye girer:
+
+1. Sistem herhangi bir hedef varsaymaz.
+2. Rota hesaplaması yapmaz.
+3. Kullanıcıya mevcut konum seçeneklerini sorar.
+4. Kullanıcı hedefini belirttikten sonra rota hesaplamasına geçilir.
+
+Örneğin kullanıcı Kütüphane yanıtını verirse sistem kapalı D–K bağlantısını dikkate alarak G → A → L → K rotasını önerir.
+
+### Kuralların Birlikte Çalışması
+
+İki temel kural, farklı durumlarda birbirini tamamlayacak şekilde çalışır:
+
+- Kullanıcı hedef belirtmezse **Kural 2** devreye girer ve açıklayıcı soru sorulur.
+- Kullanıcı hedef belirtir ancak bağlantılardan biri kapalıysa **Kural 1** devreye girer ve alternatif rota hesaplanır.
+- Kullanıcı haritada bulunmayan bir yer isterse isteğe bağlı **Kural 3** uygulanır ve rota oluşturulmaz.
+
+Bu kurallar sayesinde sistem, eksik bilgilerde rastgele karar vermek yerine kullanıcıdan açıklama ister ve kapalı bağlantılarda geçerli alternatif yollar sunar.
+
+## 8. Genel Değerlendirme
+
+Bu çalışmada kampüs grafı kullanılarak tüm bağlantılar açıkken ve D–K bağlantısı kapalıyken en kısa rotalar hesaplanmıştır.
+
+Tüm bağlantılar açıkken en kısa rota G → D → K olarak 2 adımda bulunmuştur. D–K bağlantısı kapatıldığında ise alternatif en kısa rota G → A → L → K olarak 3 adımda hesaplanmıştır.
+
+BFS algoritmasının eşit maliyetli bağlantılarda en kısa yolu garanti etmesi nedeniyle bu senaryo için DFS'e göre daha uygun olduğu belirlenmiştir. Ayrıca kapalı bağlantı, eksik hedef bilgisi ve haritada bulunmayan konumlar için karar kuralları oluşturulmuştur.
+
+Sonuç olarak kampüs rehberinin güvenilir çalışabilmesi için rota hesaplamalarının algoritmalarla yapılması, kapalı bağlantıların kontrol edilmesi ve belirsiz kullanıcı isteklerinde sistemin tahminde bulunmak yerine açıklama istemesi gerekmektedir.
