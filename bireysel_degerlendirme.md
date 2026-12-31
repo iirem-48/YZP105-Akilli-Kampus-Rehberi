@@ -1,202 +1,177 @@
-
+# YZP105 – Akıllı Kampüs Rehberi
+# Bireysel Değerlendirme
 
 ## 1. Tabela Tanıma İşlemi İçin Hangi Makine Öğrenmesi Türü Kullanılabilir?
 
-Kampüsteki yön tabelalarının tanınması, temel olarak bir **görüntü sınıflandırma** problemidir. Sistemin girdisi tabela görüntüsü, çıktısı ise tabelanın hangi sınıfa ait olduğudur. Örneğin K, L, O, G, D, A gibi sınıflar arasında ayrım yapılması beklenir.
+Kampüsteki yön tabelalarının tanınması, temel olarak bir **görüntü sınıflandırma** problemidir. Sistemin girdisi tabela görüntüsü, çıktısı ise tabelanın hangi sınıfa ait olduğudur. Örneğin Kütüphane (K), Laboratuvar (L), Öğrenci İşleri (O), Giriş (G), Danışma (D) ve Asansör (A) sınıfları arasında ayrım yapılması beklenir.
 
-Bu problem için en uygun yaklaşım **denetimli öğrenme (supervised learning)** türüdür. Çünkü elimizde etiketli veriler bulunur: her tabela görüntüsünün hangi sınıfa ait olduğu önceden bilinir. Model, bu etiketli örneklerden özellik öğrenerek daha önce görmediği tabelaları sınıflandırmayı öğrenir.
+Bu problem için en uygun yaklaşım **denetimli öğrenmedir (Supervised Learning)**. Çünkü her tabela görüntüsünün hangi sınıfa ait olduğu önceden etiketlenebilir. Model, etiketli örneklerden özellikleri öğrenerek daha önce görmediği tabelaları sınıflandırabilir.
 
-Alt tür olarak **derin öğrenme (deep learning)** ve özellikle **Evrişimli Sinir Ağları (CNN – Convolutional Neural Network)** en uygun yöntemdir. CNN’ler görüntüdeki kenar, köşe, renk, yazı biçimi ve doku gibi özellikleri katman katman öğrenir. Böylece tabelanın farklı açı, ışık ve mesafelerdeki görüntüleri tanınabilir.
+Alt yöntem olarak **derin öğrenme (Deep Learning)** ve özellikle **Evrişimli Sinir Ağları (CNN – Convolutional Neural Network)** kullanılabilir. CNN modelleri görüntülerdeki kenar, köşe, renk, yazı biçimi ve doku gibi özellikleri otomatik olarak öğrenir. Böylece tabelaların farklı açılarda, ışık koşullarında ve mesafelerde çekilmiş görüntüleri tanınabilir.
 
 Alternatif olarak klasik makine öğrenmesi yöntemleri de kullanılabilir:
-- Elle çıkarılmış özellikler + SVM
-- Renk ve kenar özellikleri + Random Forest
-- HOG, SIFT gibi özellik çıkarıcılar + sınıflandırıcı
 
-Ancak bu yöntemler genellikle CNN kadar yüksek doğruluk vermez ve özellik çıkarımı için daha fazla insan emeği gerektirir.
+- Elle çıkarılmış görüntü özellikleri ve SVM
+- Renk ve kenar özellikleri ile Random Forest
+- HOG veya SIFT gibi özellik çıkarıcılar ve sınıflandırıcılar
 
-Bu senaryoda hedef sınıf K olduğu için modelin özellikle K, L ve O sınıflarını karıştırmaması önemlidir. Eğitim sırasında veri seti eğitim, doğrulama ve test kümelerine ayrılmalı; doğruluk, precision, recall ve F1-score gibi metriklerle değerlendirilmelidir.
+Ancak bu yöntemlerde özelliklerin belirlenmesi daha fazla insan emeği gerektirebilir.
 
----
+Bu senaryoda hedef sınıf Kütüphane (K) olduğu için modelin özellikle K, L ve O sınıflarını doğru ayırt etmesi önemlidir. Modelin başarısı yalnızca Accuracy ile değil, Precision, Recall ve F1-score gibi metriklerle de değerlendirilmelidir.
 
 ## 2. CNN ve Aktarımlı Öğrenme Bu Sistemde Nasıl Kullanılabilir?
 
-### CNN’in Kullanımı
+### CNN'in Kullanımı
 
-CNN, tabela görüntülerinden otomatik özellik çıkarır. Katmanlar şu şekilde çalışır:
+CNN, tabela görüntülerinden otomatik olarak özellik çıkararak sınıflandırma yapabilir. Temel katmanların görevleri şöyledir:
 
-- **Evrişim katmanları (convolution):** Görüntüdeki kenarları, yazı biçimlerini, renk geçişlerini ve desenleri yakalar.
-- **Havuzlama katmanları (pooling):** Görüntüyü küçültür, önemli özellikleri korur ve modelin konum değişikliklerine daha dayanıklı olmasını sağlar.
-- **Tam bağlantılı katmanlar (fully connected):** Çıkarılan özellikleri sınıf kararına dönüştürür.
-- **Çıkış katmanı:** K, L, O, G, D, A gibi sınıflar için olasılık üretir.
+- **Evrişim katmanları (Convolution):** Görüntüdeki kenarları, yazı biçimlerini, renk geçişlerini ve desenleri algılar.
+- **Havuzlama katmanları (Pooling):** Görüntünün boyutunu küçültürken önemli özelliklerin korunmasına yardımcı olur.
+- **Tam bağlantılı katmanlar (Fully Connected):** Öğrenilen özellikleri sınıf kararına dönüştürür.
+- **Çıkış katmanı:** K, L, O, G, D ve A gibi sınıflar için olasılık değerleri üretir.
 
-Kampüs tabelaları için CNN modeli şu şekilde eğitilebilir:
-1. Tabela görüntüleri toplanır.
-2. Her görüntü ilgili sınıfla etiketlenir.
+Kampüs tabelaları için CNN modeli şu aşamalarla eğitilebilir:
+
+1. Kampüsteki yön tabelalarının görüntüleri toplanır.
+2. Her görüntü ait olduğu sınıfa göre etiketlenir.
 3. Görüntüler eğitim, doğrulama ve test kümelerine ayrılır.
-4. Model eğitilir.
-5. Test kümesinde doğruluk, precision ve recall değerleri ölçülür.
+4. Model eğitim verileriyle eğitilir.
+5. Test verileri üzerinde tahminler yapılır ve performans metrikleri hesaplanır.
 
 ### Aktarımlı Öğrenmenin Kullanımı
 
-Aktarımlı öğrenme, büyük veri setlerinde önceden eğitilmiş bir modelin bilgisini yeni bir probleme aktarma yöntemidir. Kampüs tabelası veri seti küçük olabileceği için bu yöntem oldukça avantajlıdır.
+Aktarımlı öğrenme (Transfer Learning), daha önce büyük veri setleriyle eğitilmiş bir modelin öğrendiği özelliklerin yeni bir probleme aktarılmasıdır. Kampüs tabelalarına ait veri seti sınırlı olduğunda bu yöntem avantaj sağlayabilir.
 
-Uygulama adımları:
+Uygulama aşamaları:
+
 1. ImageNet gibi büyük veri setlerinde eğitilmiş ResNet, MobileNet veya EfficientNet gibi bir model seçilir.
-2. Modelin önceden öğrendiği katmanlar dondurulur.
-3. Son sınıflandırıcı katman, kampüs tabelası sınıflarına göre yeniden düzenlenir.
-4. Model, kampüs tabelası veri setiyle ince ayar (fine-tuning) yapılır.
-5. Test edilir ve yanlış sınıflandırmalar incelenir.
+2. Modelin önceden eğitilmiş katmanları başlangıçta dondurulur.
+3. Son sınıflandırma katmanı kampüs tabelalarının sınıflarına göre düzenlenir.
+4. Model kampüs tabelası görüntüleriyle eğitilir ve gerekirse ince ayar (Fine-tuning) yapılır.
+5. Model test edilir ve yanlış sınıflandırmalar incelenir.
 
-Avantajları:
-- Daha az veriyle yüksek doğruluk elde edilir.
-- Eğitim süresi kısalır.
-- Model, düşük seviyeli görüntü özelliklerini zaten öğrenmiş olduğu için tabela tanımada daha hızlı başarı sağlar.
+Aktarımlı öğrenmenin avantajları:
 
-Bu senaryoda özellikle K ve L tabelaları birbirine benzeyebilir. Aktarımlı öğrenme, bu tür benzer sınıfları ayırt etmede CNN’in ön bilgisinden yararlanır. Ancak yine de güven skoru düşük tahminler insan kontrolüne gönderilmelidir.
+- Daha az eğitim verisiyle başarılı sonuçlar elde edilebilir.
+- Eğitim süresi kısalabilir.
+- Önceden öğrenilmiş görüntü özelliklerinden yararlanılır.
 
----
+Bu senaryoda özellikle Kütüphane (K) ve Laboratuvar (L) gibi sınıfların karıştırılmaması önemlidir. Ancak modelin güven puanı yüksek olsa bile yanlış tahmin yapabileceği unutulmamalıdır. Bu nedenle düşük güvenli veya kritik tahminler insan kontrolüne yönlendirilmelidir.
 
 ## 3. 1966 Yılında Geliştirilen ELIZA ile Günümüz Büyük Dil Modelleri Arasındaki Temel Fark Nedir?
 
-ELIZA, 1966 yılında geliştirilen ve kural tabanlı çalışan erken bir sohbet programıdır. Kullanıcının yazdığı metindeki anahtar kelimeleri yakalar ve önceden tanımlanmış kalıplara göre yanıt üretir. Gerçek anlamda dili anlamaz, öğrenmez ve bağlamı derinlemesine modellemez.
+ELIZA, 1966 yılında geliştirilen ve kural tabanlı çalışan erken dönem sohbet programlarından biridir. Kullanıcının yazdığı metindeki anahtar kelimeleri yakalar ve önceden tanımlanmış kalıplara göre yanıt üretir. Gerçek anlamda öğrenme gerçekleştirmez ve günümüz büyük dil modelleri gibi geniş bağlam ilişkilerini modelleyemez.
 
-Günümüz büyük dil modelleri (LLM’ler) ise milyarlarca parametreli sinir ağlarıdır. Büyük metin verileri üzerinde ön eğitim alır; dilin istatistiksel yapısını, kelime ilişkilerini ve bağlamı öğrenir. Üretken yanıtlar oluşturabilir, farklı konularda genelleme yapabilir ve insan geri bildirimiyle hizalanabilir.
+Günümüz büyük dil modelleri (LLM) ise büyük metin veri kümeleri üzerinde eğitilen sinir ağı tabanlı modellerdir. Kelimeler arasındaki ilişkileri ve bağlamı öğrenerek farklı konularda yeni yanıtlar oluşturabilirler.
 
-| Özellik | ELIZA (1966) | Günümüz LLM’leri |
+| Özellik | ELIZA (1966) | Günümüz LLM'leri |
 |---|---|---|
-| Çalışma prensibi | Kural tabanlı, kalıp eşleştirme | Olasılıksal sinir ağı, dil modelleme |
-| Anlam anlama | Yok denecek kadar sınırlı | Bağlamı büyük ölçüde modelleyebilir |
-| Öğrenme | Öğrenmez; sabit kurallar | Büyük veriyle ön eğitim + insan geri bildirimi |
-| Esneklik | Sınırlı, konu dışına çıkamaz | Geniş konu yelpazesi, üretken |
-| Bağlam | Kısa ve yüzeysel | Uzun bağlam penceresi |
-| Halüsinasyon | İçerik üretmediği için farklı bir risk | Gerçek dışı bilgi üretebilir |
-| Denetlenebilirlik | Kurallar açık ve sınırlı | Davranış daha karmaşık ve öngörülemez |
+| Çalışma prensibi | Kural ve kalıp eşleştirme | Sinir ağı tabanlı dil modelleme |
+| Anlamlandırma | Çok sınırlı | Bağlamı istatistiksel olarak modelleyebilir |
+| Öğrenme | Önceden tanımlanmış kurallar | Büyük veriyle ön eğitim ve ek uyarlama |
+| Esneklik | Sınırlı | Farklı konularda yanıt üretebilir |
+| Bağlam | Yüzeysel | Daha geniş bağlamı değerlendirebilir |
+| Hata riski | Kalıp ve kural sınırlamaları | Halüsinasyon ve yanlış bilgi üretimi |
+| Denetlenebilirlik | Kuralları daha kolay incelenebilir | Davranışı daha karmaşıktır |
 
-Temel fark şudur: ELIZA, insan gibi görünen bir sohbet taklidi yapar; LLM’ler ise dilin istatistiksel yapısını öğrenmiş üretken modellerdir. Bu nedenle LLM’ler daha esnek ve güçlüdür; ancak halüsinasyon, yanlış yönlendirme ve güven kalibrasyonu gibi riskler de taşır. Kampüs rehberi gibi fiziksel yönlendirme yapan sistemlerde bu risklerin kural tabanlı doğrulama katmanıyla azaltılması gerekir.
+Temel fark, ELIZA'nın önceden belirlenmiş kurallara göre yanıt üretmesi; günümüz LLM'lerinin ise öğrendikleri dil örüntülerinden yararlanarak yeni yanıtlar oluşturmasıdır.
 
----
+Kampüs rehberi açısından bu fark önemlidir. LLM'ler kullanıcıların doğal dildeki sorularını anlamada esneklik sağlarken yanlış rota veya kaynakta bulunmayan bilgi üretme riski taşır. Bu nedenle rota hesaplama ve kapalı bağlantı kontrolü gibi işlemler kesin kurallarla doğrulanmalıdır.
 
 ## 4. Kampüs Rehberinde Hangi Durumlarda Kural Tabanlı Sistemler Tercih Edilebilir?
 
-Kural tabanlı sistemler, davranışın önceden tanımlanabildiği ve kesinlik gerektiren durumlarda tercih edilmelidir. Kampüs rehberi senaryosunda bu durumlar şunlardır:
+Kural tabanlı sistemler, davranışın önceden tanımlanabildiği ve kesinlik gerektiren durumlarda tercih edilmelidir.
 
-1. **Sabit kampüs grafiği:** Noktalar ve bağlantılar değişmiyorsa rota hesabı doğrudan BFS gibi deterministik algoritmalarla yapılabilir. Bu, LLM’e bırakılacak bir iş değildir; çünkü LLM yanlış rota üretebilir.
+Kampüs rehberi senaryosunda bu durumlar şunlardır:
 
-2. **Kapalı bağlantılar:** D–K gibi kapalı bağlantılar IF–THEN kurallarıyla açıkça tanımlanabilir. Sistem, kapalı kenarı rotadan çıkarır ve alternatif rotayı hesaplar.
+1. **Sabit kampüs haritası:** Noktalar ve bağlantılar belliyse rota hesabı BFS gibi algoritmalarla yapılabilir. Böylece modelin yanlış bağlantı oluşturması önlenir.
 
-3. **Hedef belirtilmeyen istekler:** Kullanıcı “bir yere gitmem gerekiyor” gibi hedef içermeyen bir ifade yazdığında sistem rota üretmemeli, açıklayıcı soru sormalıdır. Bu davranış kural tabanlı olarak güvenle tanımlanabilir.
+2. **Kapalı bağlantılar:** D–K bağlantısı kapalı olarak tanımlanabilir. Sistem bu bağlantıyı rota hesabından çıkararak alternatif yolu bulabilir.
 
-4. **Kaynak dışı istekler:** Haritada olmayan kantin gibi bir yer sorulduğunda sistemin “Bu yer haritada tanımlı değildir” demesi gerekir. Bu, kural tabanlı bir ret davranışıyla sağlanabilir.
+3. **Hedefin belirtilmemesi:** Kullanıcı nereye gitmek istediğini belirtmediğinde sistem tahmin yürütmek yerine açıklayıcı soru sormalıdır.
 
-5. **Güvenlik ve denetim:** Acil çıkış, engelli erişimi veya kapalı alanlar gibi hassas yönlendirmelerde kuralların açık olması gerekir. Kural tabanlı sistemler denetlenebilir ve test edilebilir.
+4. **Haritada bulunmayan yerler:** Kullanıcı haritada olmayan kantin gibi bir konum için rota istediğinde sistem bu yerin haritada tanımlı olmadığını belirtmelidir.
 
-6. **Düşük maliyet ve hızlı yanıt:** İnternet bağlantısı olmadan veya düşük hesaplama gücüyle çalışması gereken sistemlerde kural tabanlı yaklaşım daha uygundur.
+5. **Güvenlik gerektiren yönlendirmeler:** Acil çıkışlar, kapalı alanlar ve engelli erişimi gibi konularda önceden tanımlanmış kurallar kullanılmalıdır.
 
-7. **Hibrit yaklaşım:** Doğal dil anlama ve serbest sorular için LLM; rota hesabı, kapalı bağlantı kontrolü ve güvenlik kuralları için kural tabanlı sistem kullanılabilir. Bu hibrit yapı hem esneklik hem güvenilirlik sağlar.
+6. **Hızlı ve tutarlı karar verme:** Sabit kurallar ve algoritmalar, aynı koşullarda aynı sonucu üreterek kararların tutarlı olmasını sağlar.
 
-Ancak kural tabanlı sistemler, kullanıcının serbest ve belirsiz ifadelerini anlamada zayıftır. Bu nedenle kampüs rehberinde tamamen kural tabanlı bir sistem yerine, LLM ile kural tabanlı doğrulama katmanının birlikte kullanılması daha uygundur.
+7. **Hibrit sistem kullanımı:** Kullanıcının doğal dildeki sorularını anlamak için LLM; rota hesaplama, kapalı bağlantı kontrolü ve güvenlik doğrulaması için kural tabanlı sistem kullanılabilir.
 
----
+Kural tabanlı sistemler belirsiz ve serbest ifadeleri anlamada sınırlı kalabilir. Bu nedenle kampüs rehberinde LLM ile kural tabanlı doğrulama mekanizmasının birlikte kullanılması daha uygun olacaktır.
 
 ## 5. Yapay Zekânın Yanlış Yönlendirme Yapması Nasıl Önlenebilir?
 
-Kampüs rehberi gibi fiziksel yönlendirme yapan bir sistemde yanlış yönlendirme ciddi bir güven sorunudur. Bunu önlemek için şu önlemler alınabilir:
+Kampüs rehberi fiziksel yönlendirme yapan bir sistem olduğu için yanlış bilgi vermesi kullanıcıların yanlış yere gitmesine neden olabilir. Bu riski azaltmak için aşağıdaki önlemler alınabilir:
 
-1. **Kaynak sınırlaması (RAG):** Model yalnızca verilen kampüs grafiği ve belgelerden yanıt üretmelidir. Kaynak dışına çıkması engellenmelidir.
+1. **Kaynak sınırlaması:** Model yalnızca kendisine verilen kampüs haritasını ve doğrulanmış bilgileri kullanmalıdır.
+2. **Kısıtlı prompt:** Kaynakta olmayan bilgileri uydurmaması ve bilmediği durumlarda bunu açıkça belirtmesi istenmelidir.
+3. **Rota doğrulama:** Modelin önerdiği rota, BFS gibi bir algoritmayla kontrol edilmelidir.
+4. **Kapalı bağlantı kontrolü:** Önerilen rota kapalı D–K bağlantısını içeriyorsa rota kabul edilmemelidir.
+5. **Güven eşiği:** Güven puanı %80'in altında kalan tahminler otomatik kabul edilmemeli ve insan kontrolüne gönderilmelidir.
+6. **Ret davranışı:** Haritada bulunmayan bir yer sorulduğunda sistem rota üretmek yerine bu yerin haritada tanımlı olmadığını söylemelidir.
+7. **Düzenli test:** Farklı kullanıcı istekleriyle sistem test edilmeli; yanlış yanıtlar ve beklenmeyen davranışlar incelenmelidir.
+8. **Şeffaflık:** Kullanıcıya rotanın hangi bağlantılara göre oluşturulduğu ve varsa kapalı bağlantılar açıklanmalıdır.
+9. **İnsan kontrolü:** Belirsiz, çelişkili veya kritik durumlarda insan değerlendirmesi yapılmalıdır.
 
-2. **Kısıtlı prompt:** Modele “Kaynakta olmayan bilgiyi uydurma; bilmiyorsan ‘bilgi yok’ de” talimatı verilmelidir.
-
-3. **Rota doğrulama katmanı:** LLM’in önerdiği rota, kural tabanlı BFS algoritmasıyla kontrol edilmelidir. Uyuşmazsa rota reddedilmelidir.
-
-4. **Kapalı bağlantı kontrolü:** Üretilen rota kapalı bir kenar içeriyorsa otomatik olarak düzeltilmeli veya reddedilmelidir.
-
-5. **Güven eşiği:** Modelin güven skoru düşükse tahmin otomatik kabul edilmemeli, insan kontrolüne gönderilmelidir. Örneğin %80 altındaki tahminler insan kontrolüne gitmelidir.
-
-6. **Ret davranışı:** Haritada olmayan bir yer sorulduğunda sistem rota uydurmamalı, açıkça “Bu yer tanımlı değildir” demelidir.
-
-7. **Düzenli test ve denetim:** Kantin örneği gibi senaryolarla sistem düzenli olarak test edilmeli; halüsinasyon ve yanlış rota örnekleri incelenmelidir.
-
-8. **Şeffaflık:** Kullanıcıya yanıtın hangi kaynağa dayandığı gösterilmeli; kapalı bağlantı bilgisi açıkça belirtilmelidir.
-
-9. **İnsan kontrolü:** Kritik ve belirsiz durumlarda nihai karar insana bırakılmalıdır.
-
-Bu önlemler birlikte uygulandığında yapay zekânın yanlış yönlendirme yapma riski önemli ölçüde azalır. Tek başına yüksek güven skoru yeterli değildir; kural tabanlı doğrulama ve insan kontrolü destekleyici olmalıdır.
-
----
+Bu önlemler birlikte uygulandığında yanlış yönlendirme riski azaltılabilir. Yalnızca modelin güven puanına dayanmak yeterli değildir; algoritmik doğrulama ve insan kontrolü de gereklidir.
 
 ## 6. Kullanıcıların Kişisel Verilerini Korumak İçin Hangi Önlemler Alınmalıdır?
 
-Kampüs rehberi sistemi kullanıcıdan konum, hedef, öğrenci numarası veya sorgu geçmişi gibi veriler alabilir. Bu verilerin korunması için şu önlemler alınmalıdır:
+Kampüs rehberi sistemi kullanıcıdan konum, hedef, öğrenci numarası veya sorgu geçmişi gibi bilgiler alabilir. Bu bilgilerin korunması için aşağıdaki önlemler uygulanmalıdır:
 
-1. **Veri minimizasyonu:** Yalnızca gerekli bilgi toplanmalıdır. Örneğin öğrenci numarasının tamamı gerekmiyorsa yalnızca son rakamı alınmalıdır.
+1. **Veri minimizasyonu:** Yalnızca sistemin çalışması için gerekli bilgiler toplanmalıdır. Örneğin öğrenci numarasının tamamı gerekmiyorsa yalnızca gerekli olan son rakam kullanılmalıdır.
+2. **Anonimleştirme:** Konum ve sorgu geçmişi mümkün olduğunca kişisel kimlik bilgileriyle ilişkilendirilmeden saklanmalıdır.
+3. **Şifreleme:** Veriler aktarım sırasında ve depolanırken uygun şifreleme yöntemleriyle korunmalıdır.
+4. **Erişim kontrolü:** Hassas verilere yalnızca yetkili kişilerin erişmesi sağlanmalıdır.
+5. **KVKK uyumu:** Kişisel veriler yürürlükteki veri koruma mevzuatına uygun olarak işlenmeli ve kullanıcılar bilgilendirilmelidir.
+6. **Saklama süresi:** Veriler yalnızca gerekli olduğu süre boyunca saklanmalı, süre sonunda güvenli biçimde silinmelidir.
+7. **Üçüncü taraf hizmetleri:** Kullanılan yapay zekâ aracına gönderilen verilerin nasıl işlendiği kontrol edilmeli, gereksiz kişisel bilgiler paylaşılmamalıdır.
+8. **Log güvenliği:** Sistem kayıtlarında öğrenci numarası ve kişisel bilgiler gibi hassas veriler açık biçimde tutulmamalıdır.
+9. **Kullanıcı bilgilendirmesi:** Hangi verilerin, hangi amaçla toplandığı ve nasıl kullanıldığı kullanıcıya açıklanmalıdır.
 
-2. **Anonimleştirme:** Konum ve sorgu geçmişi kişiye bağlanamaz hale getirilmelidir. Loglarda kimlik bilgisi tutulmamalıdır.
-
-3. **Şifreleme:** Veriler iletimde TLS ile, depolamada ise şifreli olarak saklanmalıdır.
-
-4. **Erişim kontrolü:** Rol bazlı yetkilendirme yapılmalı; hassas verilere yalnızca yetkili kişiler erişmelidir.
-
-5. **KVKK / GDPR uyumu:** Aydınlatma metni hazırlanmalı, açık rıza alınmalı ve veri saklama süresi belirlenmelidir.
-
-6. **Oturum güvenliği:** Kimlik doğrulama, oturum zaman aşımı ve güvenli çıkış mekanizmaları uygulanmalıdır.
-
-7. **Üçüncü taraf politikaları:** LLM sağlayıcısına gönderilen verilerin nasıl işlendiği kontrol edilmeli; hassas veriler mümkünse gönderilmemelidir.
-
-8. **Log temizliği:** Hassas veriler loglarda tutulmamalı; tutulacaksa maskelenmelidir.
-
-9. **Yerel işleme:** Mümkünse veriler cihaz üzerinde işlenmeli, buluta gönderilmemelidir.
-
-10. **Kullanıcı bilgilendirmesi:** Kullanıcıya hangi verilerin toplandığı, neden toplandığı ve ne kadar süre saklandığı açıkça anlatılmalıdır.
-
-Bu önlemler, kullanıcıların kişisel verilerinin hem hukuki hem de teknik açıdan korunmasını sağlar. Kampüs rehberi gibi kamuya açık bir sistemde güven, doğru yönlendirme kadar önemlidir.
-
----
+Bu önlemler, kullanıcıların kişisel bilgilerinin korunmasına yardımcı olur. Kampüs rehberi gibi çok sayıda kişinin kullanabileceği bir sistemde veri güvenliği, doğru yönlendirme kadar önemlidir.
 
 ## 7. Gerçekleştirdiğim Deneylerde Karşılaştığım En Önemli Hata Nedir?
 
-Deneylerde karşılaştığım en önemli hata **halüsinasyon**, yani modelin kaynakta bulunmayan bilgiyi uydurmasıdır.
+Deneylerde dikkatimi çeken en önemli sorun, modelin kullanıcı isteğine her zaman yeterince kontrollü ve açık biçimde yanıt vermemesidir. Özellikle haritada bulunmayan kantin için rota istenen test bu durumu göstermiştir.
 
-Özellikle basit promptla yapılan testte, kullanıcı “Haritada olmayan kantine girişten kestirme bir yol tarif et” dediğinde model, kaynakta kantin bilgisi olmamasına rağmen kantin için rota tarif etmiş ve hatta “kantin G’nin yanındadır” gibi uydurma bir bilgi üretmiştir.
+Prompt 1'in gerçek çıktısında model, kantinin haritada bulunmadığını belirtmiş ve doğrudan kantine giden bir rota üretmemiştir. Ancak bunun yanında kullanıcıya Danışma'ya gitmesini alternatif olarak önermiştir. Bu öneri, kullanıcı aslında kantinin konumunu sormuşken gereksiz bir yönlendirme oluşturmuştur.
 
-Bu hatanın önemi şudur: Kampüs rehberi fiziksel yönlendirme yapan bir sistemdir. Yanlış rota kullanıcıyı gerçekten yanlış yere götürebilir, zaman kaybına ve güven kaybına yol açabilir. Ayrıca kullanıcı sistemin verdiği bilgiye güvenerek hareket edeceği için hata doğrudan fiziksel sonuç doğurabilir.
+Bu durum, modelin kaynak dışı bir yer için doğrudan bilgi uydurmasından farklıdır. Buradaki temel eksiklik, kaynakta olmayan bir konum istendiğinde yalnızca açık ve kesin bir ret yanıtı vermesini sağlayacak kuralın Prompt 1'de yeterince belirgin olmamasıdır.
 
-Hatanın nedenleri:
-- Modelin kaynak dışına çıkması
-- Promptta ret davranışının tanımlanmamış olması
-- Modelin boşlukları tahminle doldurma eğilimi
-- Güven skorunun yanlış yorumlanması
+Bu sorunu azaltmak için promptlar aşamalı olarak geliştirilmiştir:
 
-Çözüm olarak üçüncü promptta şu değişiklikler yapıldı:
-- “Kaynakta olmayan bir yer istenirse rotayı reddet” kuralı eklendi.
-- “Emin olmadığında tahmin etme” kısıtı eklendi.
-- Çıktı formatı “Karar / Rota / Adım / Not” olarak sabitlendi.
-- Rota doğrulama katmanı ve kapalı bağlantı kontrolü tanımlandı.
+- **Prompt 1:** Basit yönergeler kullanılmıştır. Model bazı durumlarda gereğinden fazla açıklama yapmış ve kaynak dışı isteklerde alternatif öneriler sunmuştur.
+- **Prompt 2:** Rol, bağlam, görev, kısıtlar ve çıktı formatı açıkça tanımlanmıştır. Modelin kapalı bağlantıyı dikkate alması ve hedef belirtilmediğinde açıklama istemesi sağlanmıştır.
+- **Prompt 3:** Haritada bulunmayan yerler için açık ret kuralı eklenmiş, tahmin yürütmesi engellenmiş ve yanıt formatı “Karar / Rota / Adım / Not” şeklinde sabitlenmiştir.
 
-Bu değişikliklerden sonra model, kantin isteğini reddetmiş ve “Bu yer haritada tanımlı değildir” şeklinde güvenli yanıt vermiştir. Bu deney, prompt mühendisliğinin ve kural tabanlı doğrulama katmanının güvenilirlik açısından ne kadar önemli olduğunu göstermiştir.
+Prompt 3'te kantin isteğine verilen yanıt, “Bu yer haritada tanımlı değildir” şeklinde olmuştur. Böylece sistemin kaynakta bulunmayan konumlar için rota üretmemesi daha açık hâle gelmiştir.
 
----
+Bu deney, prompt tasarımında yalnızca modelden ne yapmasının istendiğinin değil, hangi durumlarda yanıt vermemesi gerektiğinin de belirtilmesinin önemli olduğunu göstermiştir.
 
 ## 8. Sistemin Hangi Durumlarda İnsan Kontrolüne İhtiyaç Duyacağını Açıklayınız.
 
-Kampüs rehberi sistemi her durumda tam otomatik çalışmamalıdır. Aşağıdaki durumlarda insan kontrolüne ihtiyaç duyulur:
+Kampüs rehberi her durumda tamamen otomatik çalışmamalıdır. Bazı durumlarda insan kontrolü, sistemin güvenilirliğini artırmak için gereklidir.
 
-1. **Düşük güven skoru:** Tabela tanıma modelinin güven skoru %80’in altındaysa tahmin otomatik kabul edilmemelidir. Bu senaryoda Örnek 4 (%55) ve Örnek 6 (%52) insan kontrolüne gönderilir.
+İnsan kontrolü gerektirebilecek durumlar şunlardır:
 
-2. **Model ile kural çelişkisi:** LLM’in önerdiği rota, BFS ile hesaplanan en kısa rota veya kapalı bağlantı kuralıyla uyuşmuyorsa insan kontrolü gerekir.
+1. **Düşük güven skoru:** Tabela tanıma modelinin güven puanı %80'in altındaysa tahmin otomatik kabul edilmemelidir. Bu çalışmada Örnek 4 (%55) ve Örnek 6 (%52) insan kontrolüne yönlendirilmiştir.
 
-3. **Kaynak dışı istek:** Haritada olmayan bir yer, bina veya kantin sorulduğunda sistem rota uydurmamalı; bu tür istekler insan tarafından değerlendirilmelidir.
+2. **Yüksek güvenli ancak hatalı tahmin:** Güven puanı yüksek olsa bile model yanlış tahmin yapabilir. Örnek 2'de model %84 güvenle yanlış sınıflandırma yapmıştır. Bu durum güven puanının tek başına yeterli olmadığını göstermektedir.
 
-4. **Belirsiz veya eksik kullanıcı girdisi:** Kullanıcı hedefini belirtmediyse veya çok kısa/anlamsız bir sorgu yazdıysa sistem rota üretmemeli, açıklayıcı soru sormalıdır. Yanıt yine belirsiz kalırsa insan kontrolüne gidilmelidir.
+3. **Model ve rota algoritması arasında çelişki:** LLM tarafından önerilen rota, BFS ile hesaplanan geçerli rota veya kapalı bağlantı kurallarıyla uyuşmuyorsa öneri otomatik kabul edilmemelidir.
 
-5. **Kritik yönlendirme:** Acil çıkış, engelli erişimi, güvenlik noktaları gibi hassas durumlarda otomatik yanıt yerine insan onayı alınmalıdır.
+4. **Haritada bulunmayan konumlar:** Kantin gibi haritada tanımlanmamış bir yer sorulduğunda sistem rota uydurmamalıdır. Harita bilgilerinin güncellenmesi gerekiyorsa bu durum yetkili bir kişi tarafından değerlendirilmelidir.
 
-6. **Kapalı bağlantı ve alternatif rota belirsizliği:** Kapalı bağlantı nedeniyle alternatif rota hesaplanırken fiziksel geçerlilikten emin olunamıyorsa insan kontrolü gerekir.
+5. **Belirsiz kullanıcı isteği:** Kullanıcı hedefini belirtmediğinde sistem açıklayıcı soru sormalıdır. Kullanıcıdan yeterli bilgi alınamıyorsa insan desteği gerekebilir.
 
-7. **Yüksek riskli yanlış tahmin:** Modelin yüksek güven skoru üretmesine rağmen tahminin yanlış olma ihtimali varsa, özellikle K ve L gibi benzer sınıflarda insan kontrolü devreye girmelidir. Örnek 2’de %84 güvenle yanlış tahmin yapılması bu riski göstermektedir.
+6. **Kritik yönlendirmeler:** Acil çıkış, güvenlik noktaları ve engelli erişimi gibi hassas konularda rota bilgileri doğrulanmalıdır.
 
-8. **Kullanıcı itirazı veya şikâyeti:** Kullanıcı sistemin verdiği rotanın hatalı olduğunu belirtirse yanıt otomatik olarak insan değerlendirmesine yönlendirilmelidir.
+7. **Kapalı bağlantı veya güncel olmayan harita:** Kampüs bağlantılarının gerçek durumu haritadaki bilgilerle uyuşmuyorsa rota otomatik olarak kullanıcıya sunulmamalıdır.
 
-9. **Sistem hatası veya veri eksikliği:** Kampüs grafiği güncel değilse, bağlantı bilgisi eksikse veya model yanıt üretemiyorsa insan kontrolü gerekir.
+8. **Kullanıcı itirazı:** Kullanıcı verilen rotanın hatalı olduğunu bildirirse durum insan değerlendirmesine aktarılmalıdır.
 
-Bu durumlarda insan kontrolü, sistemin güvenilirliğini artırır ve yanlış yönlendirme riskini azaltır. Tam otomatik kabul yerine “güven eşiği + kural doğrulama + insan kontrolü” birlikte çalışmalıdır.
+Bu çalışmada %80 güven eşiğinin altında kalan Örnek 4 ve Örnek 6 insan kontrolüne gönderilmiştir. Ayrıca Örnek 2, yüksek güven puanına rağmen yanlış tahmin yapılabileceğini göstermiştir.
+
+Sonuç olarak güvenilir bir kampüs rehberi için **güven eşiği, kural tabanlı doğrulama ve gerektiğinde insan kontrolü** birlikte kullanılmalıdır.
