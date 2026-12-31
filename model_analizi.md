@@ -1,37 +1,44 @@
-
+# YZP105 – Akıllı Kampüs Rehberi
+# Model Analizi ve Değerlendirme
 
 ## 1. Model Tahminlerinin Değerlendirilmesi
 
+Modelin performansını değerlendirmek için altı farklı tabela örneği kullanılmıştır. Her örnekte gerçek sınıf, modelin tahmini ve tahmine ait güven skoru karşılaştırılmıştır.
+
 | Örnek | Gerçek Sınıf | Tahmin | Güven Skoru | Sonuç |
 |---|---|---|---|---|
-| 1 | K | K | %93 | ✅ Doğru |
-| 2 | L | K | %84 | ❌ Yanlış |
-| 3 | O | O | %92 | ✅ Doğru |
-| 4 | K | L | %55 | ❌ Yanlış |
-| 5 | L | L | %95 | ✅ Doğru |
-| 6 | O | K | %52 | ❌ Yanlış |
+| 1 | K | K | %93 | Doğru |
+| 2 | L | K | %84 | Yanlış |
+| 3 | O | O | %92 | Doğru |
+| 4 | K | L | %55 | Yanlış |
+| 5 | L | L | %95 | Doğru |
+| 6 | O | K | %52 | Yanlış |
 
 ### Doğru Tahminler
-- **Örnek 1:** Gerçek K, tahmin K → Doğru
-- **Örnek 3:** Gerçek O, tahmin O → Doğru
-- **Örnek 5:** Gerçek L, tahmin L → Doğru
+
+- **Örnek 1:** Gerçek sınıf K, tahmin K → Doğru.
+- **Örnek 3:** Gerçek sınıf O, tahmin O → Doğru.
+- **Örnek 5:** Gerçek sınıf L, tahmin L → Doğru.
 
 ### Yanlış Tahminler
-- **Örnek 2:** Gerçek L, tahmin K → Yanlış
-- **Örnek 4:** Gerçek K, tahmin L → Yanlış
-- **Örnek 6:** Gerçek O, tahmin K → Yanlış
 
-**Özet:** 6 örnekten 3’ü doğru, 3’ü yanlış tahmin edilmiştir.
+- **Örnek 2:** Gerçek sınıf L, tahmin K → Yanlış.
+- **Örnek 4:** Gerçek sınıf K, tahmin L → Yanlış.
+- **Örnek 6:** Gerçek sınıf O, tahmin K → Yanlış.
 
----
+**Özet:** Toplam 6 örneğin 3'ü doğru, 3'ü yanlış sınıflandırılmıştır.
 
 ## 2. Modelin Doğruluk Oranı (Accuracy)
 
-Accuracy, modelin tüm örnekler içinde doğru tahmin etme oranıdır.
+Accuracy, modelin yaptığı tüm tahminler içinde doğru tahminlerin oranını gösterir.
+
+Formül:
 
 \[
 Accuracy = \frac{Doğru\ tahmin\ sayısı}{Toplam\ örnek\ sayısı}
 \]
+
+Hesaplama:
 
 \[
 Accuracy = \frac{3}{6} = 0{,}50
@@ -41,108 +48,144 @@ Accuracy = \frac{3}{6} = 0{,}50
 Accuracy = \%50
 \]
 
-**Sonuç:** Modelin doğruluk oranı **%50**’dir. Yani model, test edilen 6 örnekten yalnızca 3’ünde doğru sınıfı tahmin etmiştir. Bu oran, modelin genel performansının orta düzeyde olduğunu ve iyileştirilmesi gerektiğini gösterir.
+**Sonuç:** Modelin doğruluk oranı %50'dir. Model, test edilen 6 örneğin yalnızca 3'ünü doğru sınıflandırmıştır. Bu sonuç, modelin genel performansının geliştirilmesi gerektiğini göstermektedir.
 
----
+## 3. Hedef Sınıf İçin Precision Değeri (Hedef: K)
 
-## 3. Kendi Hedef Sınıfım İçin Precision Değeri (Hedef: K)
+Öğrenci numarasının son rakamı çift olduğu için hedef sınıf **K (Kütüphane)** olarak belirlenmiştir. Bu nedenle Precision değeri K sınıfı üzerinden hesaplanmıştır.
 
-Senaryomuzda hedef sınıf **K (Kütüphane)** olduğu için Precision değeri K sınıfı üzerinden hesaplanır.
+Precision, modelin K olarak tahmin ettiği örneklerin ne kadarının gerçekten K olduğunu gösterir.
 
-Precision, modelin “K” olarak tahmin ettiği örneklerin ne kadarının gerçekten K olduğunu gösterir.
+Formül:
 
 \[
-Precision_K = \frac{True\ Positive}{True\ Positive + False\ Positive}
+Precision_K = \frac{TP}{TP+FP}
 \]
 
-### Adım 1 – Modelin “K” tahmin ettiği örnekler
-- **Örnek 1:** Gerçek K, Tahmin K → Doğru (True Positive)
-- **Örnek 2:** Gerçek L, Tahmin K → Yanlış (False Positive)
-- **Örnek 6:** Gerçek O, Tahmin K → Yanlış (False Positive)
+Burada:
 
-### Adım 2 – Sayıların belirlenmesi
-- True Positive (TP): **1** (Örnek 1)
-- False Positive (FP): **2** (Örnek 2 ve Örnek 6)
-- Modelin “K” dediği toplam örnek sayısı: **3**
+- **True Positive (TP):** Gerçek sınıfı K olan ve model tarafından K tahmin edilen örnekler.
+- **False Positive (FP):** Gerçek sınıfı K olmadığı hâlde model tarafından K tahmin edilen örnekler.
+
+### Adım 1 – Modelin K olarak tahmin ettiği örnekler
+
+- **Örnek 1:** Gerçek K, tahmin K → True Positive.
+- **Örnek 2:** Gerçek L, tahmin K → False Positive.
+- **Örnek 6:** Gerçek O, tahmin K → False Positive.
+
+### Adım 2 – Değerlerin belirlenmesi
+
+- True Positive (TP): **1**
+- False Positive (FP): **2**
+- K olarak tahmin edilen toplam örnek: **3**
 
 ### Adım 3 – Precision hesabı
 
 \[
-Precision_K = \frac{1}{1+2} = \frac{1}{3}
+Precision_K = \frac{1}{1+2}
 \]
 
 \[
-Precision_K \approx 0{,}333
+Precision_K = \frac{1}{3} \approx 0{,}333
 \]
 
 \[
 Precision_K \approx \%33{,}3
 \]
 
-**Sonuç:** K sınıfı için Precision değeri **yaklaşık %33,3**’tür.
+**Sonuç:** K sınıfı için Precision değeri yaklaşık %33,3'tür. Modelin K olarak tahmin ettiği her üç örnekten yalnızca biri gerçekten K sınıfına aittir. Bu durum, modelin K sınıfına yönelik tahminlerinde yanlış pozitiflerin fazla olduğunu göstermektedir.
 
-### Yorum
-Model “K” dediğinde yalnızca üçte birinde doğru çıkmaktadır. Yani modelin K sınıfına yaptığı tahminlerin büyük kısmı yanlıştır. Bu durum, K sınıfı için modelin güvenilirliğinin düşük olduğunu gösterir. Özellikle Örnek 2 ve Örnek 6’da model, K olmayan görüntüleri K olarak sınıflandırmıştır.
+### Ek Değerlendirme – K Sınıfı Recall
 
-### Ek Bilgi – Recall (K sınıfı)
+Recall, gerçekte K sınıfına ait olan örneklerin ne kadarının model tarafından doğru tespit edildiğini gösterir.
+
 Gerçek sınıfı K olan örnekler:
-- Örnek 1: Gerçek K, Tahmin K → Doğru
-- Örnek 4: Gerçek K, Tahmin L → Yanlış
+
+- **Örnek 1:** Gerçek K, tahmin K → True Positive.
+- **Örnek 4:** Gerçek K, tahmin L → False Negative.
+
+Burada:
+
+- True Positive (TP): 1
+- False Negative (FN): 1
+
+Formül:
 
 \[
-Recall_K = \frac{True\ Positive}{True\ Positive + False\ Negative} = \frac{1}{1+1} = \frac{1}{2} = \%50
+Recall_K = \frac{TP}{TP+FN}
 \]
 
-K sınıfı için Recall **%50**’dir. Model, gerçekte K olan örneklerin yarısını yakalayabilmiştir.
+Hesaplama:
 
----
+\[
+Recall_K = \frac{1}{1+1} = \frac{1}{2}
+\]
 
-## 4. Otomatik Kabul / İnsan Kontrolü (Güven Eşiği: %80)
+\[
+Recall_K = \%50
+\]
 
-Sistemde güven skoru **%80 ve üzeri** olan tahminler otomatik kabul edilir; **%80’in altındaki** tahminler insan kontrolüne gönderilir.
+**Sonuç:** K sınıfı için Recall değeri %50'dir. Model, gerçekte K olan iki örnekten yalnızca birini doğru tespit edebilmiştir.
+
+## 4. Otomatik Kabul ve İnsan Kontrolü (Güven Eşiği: %80)
+
+Sistemde güven skoru **%80 ve üzeri** olan tahminler otomatik kabul edilir. Güven skoru **%80'in altında** kalan tahminler ise insan kontrolüne gönderilir.
 
 | Örnek | Güven Skoru | Karar |
 |---|---|---|
 | 1 | %93 | Otomatik kabul |
 | 2 | %84 | Otomatik kabul |
 | 3 | %92 | Otomatik kabul |
-| 4 | %55 | **İnsan kontrolü** |
+| 4 | %55 | İnsan kontrolü |
 | 5 | %95 | Otomatik kabul |
-| 6 | %52 | **İnsan kontrolü** |
+| 6 | %52 | İnsan kontrolü |
 
-**İnsan kontrolüne gönderilecek örnekler:** **Örnek 4** ve **Örnek 6**.
+**İnsan kontrolüne gönderilecek örnekler: Örnek 4 ve Örnek 6.**
 
-### Yorum
-- Örnek 4’ün güven skoru %55’tir; eşiğin altında olduğu için insan kontrolüne gider.
-- Örnek 6’nın güven skoru %52’dir; eşiğin altında olduğu için insan kontrolüne gider.
-- Örnek 2’nin güven skoru %84’tür ve eşiğin üzerindedir; bu nedenle otomatik kabul edilir. Ancak bu tahmin yanlıştır. Bu durum, güven eşiğinin tek başına yeterli olmadığını gösterir.
+### Değerlendirme
 
----
+- **Örnek 4:** Güven skoru %55 olduğu için %80 eşiğinin altında kalır ve insan kontrolüne gönderilir.
+- **Örnek 6:** Güven skoru %52 olduğu için insan kontrolüne gönderilir.
+- **Örnek 2:** Güven skoru %84 olduğu için otomatik kabul edilir. Ancak tahmin yanlış olduğu için bu örnek, güven eşiğinin tek başına yeterli olmadığını gösterir.
+
+Bu nedenle sistemde otomatik kabul mekanizması kullanılırken yüksek güven skorlarının da hatalı olabileceği dikkate alınmalıdır.
 
 ## 5. Yüksek Güven Skoruna Rağmen Yanlış Tahmin
 
-**Örnek 2:** Gerçek sınıf **L**, tahmin **K**, güven skoru **%84**.
+Bu çalışmada yüksek güven skoruyla yapılan yanlış tahmine **Örnek 2** verilebilir.
 
-Bu örnekte model, %84 gibi yüksek bir güven skoru üretmiştir. Güven skoru %80 eşiğinin üzerinde olduğu için sistem tarafından otomatik kabul edilir. Ancak tahmin **yanlıştır**; gerçek sınıf L iken model K demiştir.
+- **Gerçek sınıf:** L (Laboratuvar)
+- **Modelin tahmini:** K (Kütüphane)
+- **Güven skoru:** %84
 
-**Sonuç:** Yüksek güven skoruna rağmen yanlış tahmin yapılan örnek **Örnek 2**’dir.
+Model, bu örnekte %84 güven skoru üretmiştir. Bu değer belirlenen %80 eşiğinin üzerinde olduğu için tahmin otomatik kabul edilmektedir. Ancak gerçek sınıf L olduğu hâlde model K tahmini yapmıştır.
 
----
+**Sonuç:** Örnek 2, modelin yüksek güven skoruna rağmen yanlış sınıflandırma yapabileceğini göstermektedir.
 
 ## 6. Yüksek Güven Skoru Neden Her Zaman Doğru Sonuç Anlamına Gelmez?
 
-Yüksek güven skoru, modelin kendi tahminine ne kadar “emin” göründüğünü gösterir; ancak bu, tahminin gerçekten doğru olduğu anlamına gelmez. Bunun başlıca nedenleri şunlardır:
+Yüksek güven skoru, modelin yaptığı tahmine ne kadar güvendiğini gösteren bir değerdir. Ancak bu değer tahminin kesinlikle doğru olduğunu garanti etmez.
 
-1. **Aşırı özgüven (overconfidence):** Model, yanlış olduğunda bile yüksek olasılık verebilir. Güven skoru, modelin iç hesaplamasına dayanır; gerçek doğruluk garantisi değildir.
+Bunun başlıca nedenleri şunlardır:
 
-2. **Kalibrasyon eksikliği:** Modelin ürettiği güven skoru ile gerçek doğruluk olasılığı tam olarak örtüşmeyebilir. Örneğin model “%84 eminim” dediğinde gerçekte bu tahminlerin yalnızca %60’ı doğru olabilir.
+1. **Aşırı özgüven (Overconfidence):** Model, yanlış tahmin yaptığı durumlarda bile yüksek güven skoru üretebilir.
 
-3. **Benzer sınıflar:** K ve L tabelaları görsel olarak birbirine benzeyebilir. Model, yanlış özelliklere yüksek ağırlık vererek yanlış sınıfa yüksek güven duyabilir. Örnek 2’de L görüntüsünü K olarak yorumlaması bu duruma örnektir.
+2. **Kalibrasyon eksikliği:** Modelin verdiği güven skorları ile gerçek doğruluk oranı her zaman örtüşmeyebilir. Örneğin %80 güvenle yapılan tahminlerin tamamı doğru olmak zorunda değildir.
 
-4. **Eğitim verisi dengesizliği:** Model, eğitim sırasında bir sınıfı daha sık görmüşse o sınıfa yanlılık geliştirebilir ve yanlış tahminlerde bile yüksek güven üretebilir.
+3. **Benzer sınıflar:** K ve L gibi görsel olarak birbirine benzeyen tabelalar model tarafından karıştırılabilir. Örnek 2'de gerçek sınıf L iken modelin K tahmini yapması buna örnektir.
 
-5. **Dağılım dışı örnekler:** Test görüntüsü, eğitim verisindekilerden farklı bir açı, ışık veya bulanıklık içeriyorsa model yine de yüksek güven skoru üretebilir; çünkü model belirsizliği doğru şekilde ölçemeyebilir.
+4. **Eğitim verisinin dengesizliği:** Eğitim veri setinde bazı sınıflar diğerlerinden daha fazla bulunuyorsa model belirli sınıflara yönelik yanlılık geliştirebilir.
 
-6. **Güven skorunun yanlış yorumlanması:** Güven skoru bir olasılık tahminidir; kesinlik değildir. Yüksek skor, “modelin bu sınıfı seçme eğilimi yüksek” anlamına gelir, “bu sınıf kesinlikle doğru” anlamına gelmez.
+5. **Eğitim ve test verilerinin farklılığı:** Test görüntülerinin ışık, açı, mesafe veya görüntü kalitesi bakımından eğitim verilerinden farklı olması yanlış tahminlere yol açabilir.
 
-**Sonuç:** Güven skoru tek başına doğruluk garantisi değildir. Bu nedenle sistemde güven eşiği, insan kontrolü, rota/kural doğrulama katmanı ve model kalibrasyonu birlikte kullanılmalıdır. Örnek 2’de olduğu gibi yüksek güvenli yanlış tahminler, otomatik kabul sistemlerinde risk oluşturur.
+6. **Güven skorunun yanlış yorumlanması:** Güven skoru kesinlik anlamına gelmez. Modelin yüksek bir skor üretmesi, tahminin mutlaka doğru olduğu anlamına gelmez.
+
+**Sonuç:** Güven skoru tek başına doğruluk garantisi değildir. Bu nedenle kampüs rehberi sisteminde güven eşiği, insan kontrolü ve kural tabanlı doğrulama mekanizmaları birlikte kullanılmalıdır. Özellikle Örnek 2'de görüldüğü gibi yüksek güvenli yanlış tahminler, otomatik kabul sistemlerinde risk oluşturabilir.
+
+## 7. Genel Değerlendirme
+
+Yapılan değerlendirmede modelin genel doğruluk oranı %50, K sınıfı Precision değeri %33,3 ve K sınıfı Recall değeri %50 olarak hesaplanmıştır.
+
+Güven eşiği %80 olarak belirlendiğinde Örnek 4 ve Örnek 6 insan kontrolüne yönlendirilirken Örnek 2 yüksek güven skoruna rağmen yanlış tahmin edilmiştir.
+
+Bu sonuçlar, modelin yalnızca güven skoruna göre değerlendirilmesinin yeterli olmadığını göstermektedir. Kampüs rehberinin daha güvenilir çalışabilmesi için model performansının geliştirilmesi, tahminlerin doğrulanması ve gerektiğinde insan kontrolüne başvurulması gerekmektedir.
