@@ -10,7 +10,7 @@ Bir üniversite kampüsünde ziyaretçilere yol gösteren, yön tabelalarını t
 - **Kapalı bağlantı:** D – K
 
 ## Kullanılan Yapay Zekâ Aracı
-- **[Buraya kullandığın aracı yaz: ChatGPT / Gemini / Claude]**
+- **Claude**
 
 ## Depo İçeriği
 | Dosya | İçerik |
