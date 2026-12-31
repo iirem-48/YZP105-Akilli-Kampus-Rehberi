@@ -1,4 +1,7 @@
-# Görev 3 – Prompt Geliştirme ve Güvenilirlik Deneyleri
+
+# YZP105 – Akıllı Kampüs Rehberi
+# Prompt Geliştirme ve Güvenilirlik Deneyleri
+
 
 ## 1. Deney Bilgileri
 
